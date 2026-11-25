@@ -182,7 +182,17 @@ void remove_md_extension(char* out, char* in, size_t out_size) {
 void make_html_page(char* output, char* body, int is_directory_page) {
 
     struct frontmatter *fm = get_filled_metadata();
-    const char* page_title = get_meta(fm, "title");
+    struct frontmatter empty_frontmatter = {0};
+    const struct frontmatter *page_frontmatter = fm;
+    const char* page_title = NULL;
+
+    //dont let child's footer links leak into dir title tag
+    if (is_directory_page) {
+        page_title = output;
+        page_frontmatter = &empty_frontmatter;
+    } else {
+        page_title = get_meta(fm, "title");
+    }
 
     if (page_title == NULL) {
         page_title = output;
@@ -207,7 +217,7 @@ void make_html_page(char* output, char* body, int is_directory_page) {
     }
 
     fputs(body, fp);
-	add_bottom_of_html(fm, fp);
+	add_bottom_of_html(page_frontmatter, fp);
     fclose(fp);
 
 }
