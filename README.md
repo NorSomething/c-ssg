@@ -136,6 +136,7 @@ Each Markdown page may start with frontmatter. The parser splits each entry at i
 ---
 title: My page title
 tags: <tag1>, <tag2>, <tag3>
+topbar: left
 GitHub: https://github.com/<username>
 Resume: https://example.com/resume.pdf
 My blog: https://example.com/blog
@@ -143,7 +144,7 @@ My blog: https://example.com/blog
 Your markdown content
 ```
 
-`title` sets the HTML page title and `tags` adds page tags. Every other frontmatter entry becomes a bottom-bar link: the key is its visible label and the value is used unchanged as the anchor's `href`.
+`title` sets the HTML page title and `tags` adds page tags. `topbar` controls the navigation position: use `top` (the default), `left`, `right`, or `none` to hide it. On narrow screens, left and right bars return to the top so the page remains usable. Every other frontmatter entry becomes a bottom-bar link: the key is its visible label and the value is used unchanged as the anchor's `href`.
 
 For example, `My blog: https://example.com/blog` renders as `<a href="https://example.com/blog">My blog</a>`. Add, edit, or remove these entries to customize that page's bottom bar.
 

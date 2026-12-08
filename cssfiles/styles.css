@@ -58,6 +58,13 @@ body {
     min-height: 100vh;
 }
 
+.page-main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
 /* Minimal Top Bar Navbar */
 .navbar {
     display: flex;
@@ -112,6 +119,105 @@ body {
     color: var(--text-strong);
     font-weight: 700;
     border-bottom: 2px solid var(--text);
+}
+
+/* Per-page navigation placement: top (default), left, right, or none. */
+body.topbar-left,
+body.topbar-right {
+    --sidebar-width: min(16rem, 28vw);
+    flex-direction: row;
+    align-items: stretch;
+}
+
+body.topbar-left .navbar,
+body.topbar-right .navbar {
+    box-sizing: border-box;
+    width: var(--sidebar-width);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0.75rem;
+    min-height: 100vh;
+    height: auto;
+    overflow-y: auto;
+    padding: 1.5rem;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+}
+
+body.topbar-left .navbar {
+    left: 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+}
+
+body.topbar-right .navbar {
+    right: 0;
+    order: 2;
+    border-bottom: 0;
+    border-left: 1px solid var(--border);
+}
+
+body.topbar-left .page-main {
+    flex: 1 1 auto;
+    margin-left: var(--sidebar-width);
+}
+
+body.topbar-right .page-main {
+    flex: 1 1 auto;
+    margin-right: var(--sidebar-width);
+}
+
+body.topbar-left #theme-toggle,
+body.topbar-right #theme-toggle {
+    position: static;
+    order: 2;
+    align-self: flex-start;
+    margin-top: auto;
+    transform: none;
+}
+
+@media (max-width: 700px) {
+    body.topbar-left,
+    body.topbar-right {
+        flex-direction: column;
+    }
+
+    body.topbar-left .navbar,
+    body.topbar-right .navbar {
+        order: 0;
+        width: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        min-height: 0;
+        height: auto;
+        overflow-y: visible;
+        padding: 1rem 3.5rem;
+        position: sticky;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    body.topbar-left .page-main,
+    body.topbar-right .page-main {
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    body.topbar-left #theme-toggle,
+    body.topbar-right #theme-toggle {
+        position: absolute;
+        order: 0;
+        margin-top: 0;
+        transform: translateY(-50%);
+    }
 }
 
 /* Tag search on directory pages */

@@ -36,7 +36,7 @@ static int append_text(char *dst, size_t capacity, const char *src) {
     return 1;
 }
 
-char* get_meta(struct frontmatter* fm, const char* key) {
+const char* get_meta(const struct frontmatter* fm, const char* key) {
     for (int i = 0; i < fm->count; i++) {
         if (strcmp(fm->entries[i].key, key) == 0) {
             return fm->entries[i].value;
@@ -45,7 +45,7 @@ char* get_meta(struct frontmatter* fm, const char* key) {
     return NULL;
 }
 
-void add_top_of_html(const char* title, FILE* fp) {
+void add_top_of_html(const char* title, const char* topbar_position, FILE* fp) {
 
     char temp[1024];
     snprintf(temp, sizeof(temp), "<!DOCTYPE html>\n" \
@@ -56,8 +56,8 @@ void add_top_of_html(const char* title, FILE* fp) {
     "    <title>%s</title>\n" \
     "    <link rel=\"stylesheet\" href=\"cssfiles/styles.css\">\n" \
     "</head>\n" \
-    "<body>\n" \
-    "\n", title);
+    "<body class=\"topbar-%s\">\n" \
+    "\n", title, topbar_position);
 
     fputs(temp, fp);
 
@@ -80,7 +80,7 @@ void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
         const char* value = fm->entries[i].value;
 
         // thse keys describe the page itsel, like not not bottom bar
-		if (strcmp(key, "title") == 0 || strcmp(key, "tag") == 0 || strcmp(key, "tags") == 0) {
+		if (strcmp(key, "title") == 0 || strcmp(key, "tag") == 0 || strcmp(key, "tags") == 0 || strcmp(key, "topbar") == 0) {
             continue;
         }
 
@@ -89,6 +89,7 @@ void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
 
     fputs("    </span>\n"
 "</footer>\n"
+"</main>\n"
 "<script>\n" \
 "const savedTheme = localStorage.getItem('theme');\n" \
 "if (savedTheme) {\n" \
@@ -96,7 +97,7 @@ void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
 "}\n" \
 "\n" \
 "const button = document.getElementById('theme-toggle');\n" \
-"button.onclick = () => {\n" \
+"if (button) button.onclick = () => {\n" \
 "  const dark = document.documentElement.dataset.theme === 'dark';\n" \
 "  document.documentElement.dataset.theme = dark ? 'light' : 'dark';\n" \
 "  localStorage.setItem('theme', dark ? 'light' : 'dark');\n" \
@@ -113,6 +114,18 @@ void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
 "</body>\n" \
 "</html>", fp);
 
+}
+
+static const char *get_topbar_position(const struct frontmatter *fm) {
+    const char *position = get_meta(fm, "topbar");
+
+    //funni long if cond lol
+    if (position == NULL || strcmp(position, "top") == 0 || strcmp(position, "left") == 0 || strcmp(position, "right") == 0 || strcmp(position, "none") == 0) {
+        return position == NULL ? "top" : position;
+    }
+
+    fprintf(stderr, "Warning: unknown topbar position '%s'; using top.\n", position);
+    return "top";
 }
 
 void add_searchable_tags(FILE* fp) {
@@ -185,6 +198,7 @@ void make_html_page(char* output, char* body, int is_directory_page) {
     struct frontmatter empty_frontmatter = {0};
     const struct frontmatter *page_frontmatter = fm;
     const char* page_title = NULL;
+    const char* topbar_position = "top";
 
     //dont let child's footer links leak into dir title tag
     if (is_directory_page) {
@@ -192,6 +206,7 @@ void make_html_page(char* output, char* body, int is_directory_page) {
         page_frontmatter = &empty_frontmatter;
     } else {
         page_title = get_meta(fm, "title");
+        topbar_position = get_topbar_position(fm);
     }
 
     if (page_title == NULL) {
@@ -208,9 +223,15 @@ void make_html_page(char* output, char* body, int is_directory_page) {
         exit(1);
     }
 
-    add_top_of_html(page_title, fp);
+    add_top_of_html(page_title, topbar_position, fp);
     print_all_tags(fm);
-    fputs(navbar_html, fp);
+
+    if (strcmp(topbar_position, "none") == 0) {
+        fputs("<main class=\"page-main\">\n<div class=\"content-container\">\n", fp);
+    }
+    else {
+        fputs(navbar_html, fp);
+    }
 
     if (is_directory_page) {
         add_searchable_tags(fp);
@@ -347,7 +368,7 @@ int main(int argc, char* argv[]) {
 
 
     //all the stuff of the .md will be in this div
-    append_text(navbar_html, sizeof(navbar_html), "</nav>\n<div class=\"content-container\">\n");
+    append_text(navbar_html, sizeof(navbar_html), "</nav>\n<main class=\"page-main\">\n<div class=\"content-container\">\n");
 
     printf("Found %d markdown files. \n", markdown_names_index);
 

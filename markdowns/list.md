@@ -1,6 +1,7 @@
 ---
 title  : showcase
 tags:       tag1, tag2
+topbar: none
 searchable_tags: true
 ---
 
