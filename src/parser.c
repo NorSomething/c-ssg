@@ -214,6 +214,95 @@ char* parse_images(char* line) {
 
 }
 
+char* parse_buttons(char* line, char* url, char* text) {
+
+    if (line == NULL)
+        return NULL;
+
+    size_t line_len = strlen(line);
+    if (line_len > (SIZE_MAX - 1024) / 16) //arbitary math for scaling - idk just looks right 
+        return NULL;
+    
+    size_t capacity = line_len * 16 + 1024;
+    char* output = malloc(capacity);
+    if (output == NULL) {
+        perror("Error when parsing buttons\nExiting...\n");
+        exit(1);
+    }
+
+    size_t line_reader_pointer = 0;
+    size_t line_writer_pointer = 0;
+    
+    while (line_reader_pointer < line_len) {
+        
+        if (line_reader_pointer + 4 <= line_len &&
+            strncmp(&line[line_reader_pointer], "~btn", 4) == 0 && (line_reader_pointer + 4 == line_len || isspace((unsigned char)line[line_reader_pointer + 4]))) {
+
+            const char *text_attr = strstr(&line[line_reader_pointer + 4], "text=\"");
+            const char *url_attr = strstr(&line[line_reader_pointer + 4], "url=\"");
+
+            const char *text_start = NULL;
+            const char *url_start = NULL;
+            const char *text_end = NULL;
+            const char *url_end = NULL;
+
+            if (text_attr != NULL) {
+                text_start = text_attr + 6;
+                text_end = strchr(text_start, '\"');
+            }
+
+            if (url_attr != NULL) {
+                url_start = url_attr + 5;
+                url_end = strchr(url_start, '\"');
+            }
+
+            //ai slop cond check cuz i am not writing all that bounds check myself            
+            if (text_end != NULL && url_end != NULL &&
+                (size_t)(text_start - line) < line_len && (size_t)(url_start - line) < line_len &&
+                (size_t)(text_end - line) < line_len && (size_t)(url_end - line) < line_len) {
+
+                size_t text_len = (size_t)(text_end - text_start);
+                size_t url_len = (size_t)(url_end - url_start);
+
+                char button_text[256];
+                char button_url[512];
+
+                if (text_len < sizeof(button_text) && url_len < sizeof(button_url)) {
+
+                    strncpy(button_text, text_start, text_len);
+                    button_text[text_len] = '\0';
+
+                    strncpy(button_url, url_start, url_len);
+                    button_url[url_len] = '\0';
+
+                    const char *render_url = button_url;
+                    const char *render_text = button_text;
+
+                    if (button_url[0] == '\0' && url != NULL) {
+                        render_url = url;
+                    }
+                    if (button_text[0] == '\0' && text != NULL) {
+                        render_text = text;
+                    }
+
+                    int written = snprintf(output + line_writer_pointer, capacity - line_writer_pointer,
+                        "<div class=\"button-container\"><a class=\"site-button\" href=\"%s\">%s</a></div>",
+                        render_url, render_text);
+                    
+                    if (written >= 0 && (size_t)written < capacity - line_writer_pointer) {
+                        line_writer_pointer += (size_t)written;
+                        line_reader_pointer = line_len;
+                        continue;
+                    }
+                }
+            }
+        }
+        output[line_writer_pointer++] = line[line_reader_pointer++];
+    }
+    output[line_writer_pointer] = '\0';
+    return output;
+}
+
 int heading_counter(char* line, int* amount_to_skip) {
 
     if (line == NULL)
@@ -542,28 +631,31 @@ char* parse_line(char** line, int n) {
             char* single_line_codeblocks_text = single_line_codeblock_giver(linked_text);
             char* vid_text = parse_videos(single_line_codeblocks_text);
             char* img_text = parse_images(vid_text);
+            char* button_text = parse_buttons(img_text, NULL, NULL);
+            free(vid_text);
+            free(img_text);
 
-            if (strncmp(img_text, "[ ] ", 4) == 0) {
-                snprintf(temp, sizeof(temp), "<li class=\"checkbox-item\"><input type=\"checkbox\" disabled> %s</li>\n", img_text + 4);
+            if (strncmp(button_text, "[ ] ", 4) == 0) {
+                snprintf(temp, sizeof(temp), "<li class=\"checkbox-item\"><input type=\"checkbox\" disabled> %s</li>\n", button_text + 4);
             }
-            else if (strncmp(img_text, "[x] ", 4) == 0) {
-                snprintf(temp, sizeof(temp), "<li class=\"checkbox-item\"><input type=\"checkbox\" disabled checked> %s</li>\n", img_text + 4);
+            else if (strncmp(button_text, "[x] ", 4) == 0) {
+                snprintf(temp, sizeof(temp), "<li class=\"checkbox-item\"><input type=\"checkbox\" disabled checked> %s</li>\n", button_text + 4);
             }
-            else if (strncmp(img_text, ">", 1) == 0 && strlen(img_text) > 0) {
-                snprintf(temp, sizeof(temp), "<blockquote class=\"blockquote\"><p>\n%s\n</p></blockquote>", img_text + 2);
+            else if (strncmp(button_text, ">", 1) == 0 && strlen(button_text) > 0) {
+                snprintf(temp, sizeof(temp), "<blockquote class=\"blockquote\"><p>\n%s\n</p></blockquote>", button_text + 2);
             }
-            else if (strncmp(img_text, "---", 3) == 0 && strlen(img_text) > 0) {
+            else if (strncmp(button_text, "---", 3) == 0 && strlen(button_text) > 0) {
                 snprintf(temp, sizeof(temp), "<hr>\n");
             }
             else {
-                snprintf(temp, sizeof(temp), "<li>%s</li>\n", img_text);
+                snprintf(temp, sizeof(temp), "<li>%s</li>\n", button_text);
             }
 
             strcat(output, temp);
             free(bolded_italics_text);
             free(linked_text);
             free(single_line_codeblocks_text);
-            free(img_text);
+            free(button_text);
             continue;
         }
 
@@ -572,26 +664,29 @@ char* parse_line(char** line, int n) {
         char* single_line_codeblocks_text = single_line_codeblock_giver(linked_text);
         char* vid_text = parse_videos(single_line_codeblocks_text);
         char* img_text = parse_images(vid_text);
+        char* button_text = parse_buttons(img_text, NULL, NULL);
         free(bolded_italics_text);
         free(linked_text);
         free(single_line_codeblocks_text);
+        free(vid_text);
+        free(img_text);
 
-        if (hash_count > 0 && hash_count <= 6 && strlen(img_text) > 0) {
-            snprintf(temp, sizeof(temp), "<h%d>%s</h%d>\n", hash_count, img_text, hash_count);
+        if (hash_count > 0 && hash_count <= 6 && strlen(button_text) > 0) {
+            snprintf(temp, sizeof(temp), "<h%d>%s</h%d>\n", hash_count, button_text, hash_count);
         }
-        else if (strncmp(img_text, ">", 1) == 0 && strlen(img_text) > 0) {
-            snprintf(temp, sizeof(temp), "<blockquote class=\"blockquote\"><p>\n%s\n</p></blockquote>", img_text + 2);
+        else if (strncmp(button_text, ">", 1) == 0 && strlen(button_text) > 0) {
+            snprintf(temp, sizeof(temp), "<blockquote class=\"blockquote\"><p>\n%s\n</p></blockquote>", button_text + 2);
         }
-        else if (strncmp(img_text, "---", 3) == 0 && strlen(img_text) > 0) {
+        else if (strncmp(button_text, "---", 3) == 0 && strlen(button_text) > 0) {
            snprintf(temp, sizeof(temp), "<hr>\n");
         }
         else {
             //if incase we have to include the ** and *
-            snprintf(temp, sizeof(temp), "<p>%s</p>\n", img_text);
+            snprintf(temp, sizeof(temp), "<p>%s</p>\n", button_text);
         }
 
         strcat(output, temp);
-        free(img_text);
+        free(button_text);
     }
 
     //safety measures

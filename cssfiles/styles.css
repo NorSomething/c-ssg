@@ -115,6 +115,30 @@ body {
     box-sizing: border-box;
 }
 
+.button-container {
+    display: flex;
+    justify-content: center;
+    margin: 1.5rem 0;
+}
+
+.site-button {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid var(--border-hover);
+    border-radius: 0.35rem;
+    background-color: var(--surface-2);
+    color: var(--text-strong);
+    font-family: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-button:hover {
+    background-color: var(--surface);
+    border-color: var(--text-secondary);
+}
+
 .navbar a.active {
     color: var(--text-strong);
     font-weight: 700;

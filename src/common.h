@@ -24,5 +24,6 @@ struct each_file get_struct(char* list_of_markdown_names);
 struct frontmatter *get_filled_metadata();
 
 char* parse_line(char** line, int n);
+char* parse_buttons(char* line, char* url, char* text);
 
 #endif
