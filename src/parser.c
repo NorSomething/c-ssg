@@ -286,12 +286,20 @@ char* parse_buttons(char* line, char* url, char* text) {
                     }
 
                     int written = snprintf(output + line_writer_pointer, capacity - line_writer_pointer,
-                        "<div class=\"button-container\"><a class=\"site-button\" href=\"%s\">%s</a></div>",
+                        "<a class=\"site-button\" href=\"%s\">%s</a>",
                         render_url, render_text);
                     
                     if (written >= 0 && (size_t)written < capacity - line_writer_pointer) {
+
                         line_writer_pointer += (size_t)written;
-                        line_reader_pointer = line_len;
+                        const char *directive_end;
+                        
+                        if (text_end > url_end) 
+                            directive_end = text_end;
+                        else
+                            directive_end = url_end;
+                        
+                        line_reader_pointer = (size_t)(directive_end - line) + 1;
                         continue;
                     }
                 }
@@ -301,6 +309,48 @@ char* parse_buttons(char* line, char* url, char* text) {
     }
     output[line_writer_pointer] = '\0';
     return output;
+}
+
+//checks for multiple ~btn stuff in the line that is it parsing currently
+static int is_button_grid_line(const char *line) {
+   
+    const char *p = line;
+    int found = 0;
+
+    while (*p != '\0') {
+
+        while (isspace((unsigned char)*p)) //lowk no idea why i need unsigned char casting here but it doesnt really work sometimes without it :p 
+            p++;
+
+        if (*p == '\0') 
+            break;
+
+        if (strncmp(p, "~btn", 4) != 0 || (p[4] != '\0' && !isspace((unsigned char)p[4]))) 
+            return 0;
+
+        const char *text_attr = strstr(p + 4, "text=\"");
+        const char *url_attr = strstr(p + 4, "url=\"");
+
+        if (text_attr == NULL || url_attr == NULL) 
+            return 0;
+
+        const char *text_end = strchr(text_attr + 6, '"');
+        const char *url_end = strchr(url_attr + 5, '"');
+        
+        if (text_end == NULL || url_end == NULL) 
+            return 0;
+        
+        const char *directive_end;
+        if (text_end > url_end) 
+            directive_end = text_end;
+        else 
+            directive_end = url_end;
+        
+        p = directive_end + 1;
+        found = 1;
+    }
+
+    return found;
 }
 
 int heading_counter(char* line, int* amount_to_skip) {
@@ -606,6 +656,29 @@ char* parse_line(char** line, int n) {
                 output[used++] = '\n';
                 output[used] = '\0';
             }
+            continue;
+        }
+
+        if (is_button_grid_line(line[i])) {
+
+            if (in_list) {
+                strcat(output, "</ul>\n");
+                in_list = 0;
+            }
+            
+            strcat(output, "<div class=\"button-grid\">\n");
+            int grid_line = i;
+            
+            while (grid_line < n && is_button_grid_line(line[grid_line])) {
+                char *buttons = parse_buttons(line[grid_line], NULL, NULL);
+                strcat(output, buttons);
+                strcat(output, "\n");
+                free(buttons);
+                grid_line++;
+            }
+
+            strcat(output, "</div>\n");
+            i = grid_line - 1;
             continue;
         }
 
