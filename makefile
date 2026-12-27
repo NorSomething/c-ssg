@@ -6,6 +6,10 @@ all: build
 c-ssg:
 	$(CC) $(CFLAGS) ./src/*.c -o c-ssg
 
+test:
+	$(CC) $(CFLAGS) ./src/*.c -o test
+	./test
+
 build: c-ssg
 	mkdir -p htmlfiles
 	./c-ssg
@@ -17,5 +21,6 @@ run: build
 clean:
 	rm -f c-ssg
 	rm -rf htmlfiles
+	rm -f test
 
-.PHONY: all build run clean
+.PHONY: all build run clean test

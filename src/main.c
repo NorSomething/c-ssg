@@ -66,7 +66,7 @@ void add_top_of_html(const char* title, const char* topbar_position, FILE* fp) {
 void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
     fputs("</div>\n"
     "<footer class=\"site-footer\">\n"
-    "    <span class=\"footer-credit\">made with love using <a href=\"https://github.com/NorSomething/c-ssg\" target=\"_blank\">c-ssg</a></span>\n",
+    "    <span class=\"footer-credit\">made with love using <a href=\"https://github.com/NorSomething/c-ssg\" target=\"_blank\">c-ssg</a> :)</span>\n",
     fp);
 
     fprintf(fp,

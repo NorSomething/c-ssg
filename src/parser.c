@@ -14,7 +14,7 @@ struct frontmatter* get_filled_metadata() {
 }
 
 //this funciton is AI's idea for safe C :fire:
-static void append_escaped_text(char *out, size_t capacity, size_t *used, const char *text) {
+static void append_escaped_text_impl(char *out, size_t capacity, size_t *used, const char *text) {
     for (const unsigned char *p = (const unsigned char *)text; *p != '\0'; p++) {
         const char *entity = NULL;
         if (*p == '&') entity = "&amp;";
@@ -220,9 +220,9 @@ char* parse_buttons(char* line, char* url, char* text) {
         return NULL;
 
     size_t line_len = strlen(line);
-    if (line_len > (SIZE_MAX - 1024) / 16) //arbitary math for scaling - idk just looks right 
+    if (line_len > (SIZE_MAX - 1024) / 16) //arbitary math for scaling - idk just looks right
         return NULL;
-    
+
     size_t capacity = line_len * 16 + 1024;
     char* output = malloc(capacity);
     if (output == NULL) {
@@ -232,9 +232,9 @@ char* parse_buttons(char* line, char* url, char* text) {
 
     size_t line_reader_pointer = 0;
     size_t line_writer_pointer = 0;
-    
+
     while (line_reader_pointer < line_len) {
-        
+
         if (line_reader_pointer + 4 <= line_len &&
             strncmp(&line[line_reader_pointer], "~btn", 4) == 0 && (line_reader_pointer + 4 == line_len || isspace((unsigned char)line[line_reader_pointer + 4]))) {
 
@@ -256,7 +256,7 @@ char* parse_buttons(char* line, char* url, char* text) {
                 url_end = strchr(url_start, '\"');
             }
 
-            //ai slop cond check cuz i am not writing all that bounds check myself            
+            //ai slop cond check cuz i am not writing all that bounds check myself
             if (text_end != NULL && url_end != NULL &&
                 (size_t)(text_start - line) < line_len && (size_t)(url_start - line) < line_len &&
                 (size_t)(text_end - line) < line_len && (size_t)(url_end - line) < line_len) {
@@ -288,17 +288,17 @@ char* parse_buttons(char* line, char* url, char* text) {
                     int written = snprintf(output + line_writer_pointer, capacity - line_writer_pointer,
                         "<a class=\"site-button\" href=\"%s\">%s</a>",
                         render_url, render_text);
-                    
+
                     if (written >= 0 && (size_t)written < capacity - line_writer_pointer) {
 
                         line_writer_pointer += (size_t)written;
                         const char *directive_end;
-                        
-                        if (text_end > url_end) 
+
+                        if (text_end > url_end)
                             directive_end = text_end;
                         else
                             directive_end = url_end;
-                        
+
                         line_reader_pointer = (size_t)(directive_end - line) + 1;
                         continue;
                     }
@@ -313,39 +313,39 @@ char* parse_buttons(char* line, char* url, char* text) {
 
 //checks for multiple ~btn stuff in the line that is it parsing currently
 static int is_button_grid_line(const char *line) {
-   
+
     const char *p = line;
     int found = 0;
 
     while (*p != '\0') {
 
-        while (isspace((unsigned char)*p)) //lowk no idea why i need unsigned char casting here but it doesnt really work sometimes without it :p 
+        while (isspace((unsigned char)*p)) //lowk no idea why i need unsigned char casting here but it doesnt really work sometimes without it :p
             p++;
 
-        if (*p == '\0') 
+        if (*p == '\0')
             break;
 
-        if (strncmp(p, "~btn", 4) != 0 || (p[4] != '\0' && !isspace((unsigned char)p[4]))) 
+        if (strncmp(p, "~btn", 4) != 0 || (p[4] != '\0' && !isspace((unsigned char)p[4])))
             return 0;
 
         const char *text_attr = strstr(p + 4, "text=\"");
         const char *url_attr = strstr(p + 4, "url=\"");
 
-        if (text_attr == NULL || url_attr == NULL) 
+        if (text_attr == NULL || url_attr == NULL)
             return 0;
 
         const char *text_end = strchr(text_attr + 6, '"');
         const char *url_end = strchr(url_attr + 5, '"');
-        
-        if (text_end == NULL || url_end == NULL) 
+
+        if (text_end == NULL || url_end == NULL)
             return 0;
-        
+
         const char *directive_end;
-        if (text_end > url_end) 
+        if (text_end > url_end)
             directive_end = text_end;
-        else 
+        else
             directive_end = url_end;
-        
+
         p = directive_end + 1;
         found = 1;
     }
@@ -423,7 +423,7 @@ char* single_line_codeblock_giver(char* line) {
 
                 while (&line[line_reader_pointer] != closing) {
                     char one[2] = { line[line_reader_pointer++], '\0' };
-                    append_escaped_text(output, output_capacity, &output_writer_pointer, one);
+                    append_escaped_text_impl(output, output_capacity, &output_writer_pointer, one);
                 }
 
                 strcpy(&output[output_writer_pointer], "</code>");
@@ -651,7 +651,7 @@ char* parse_line(char** line, int n) {
 
         if (in_code_block) {
             size_t used = strlen(output);
-            append_escaped_text(output, buffer_size + 1, &used, line[i]);
+            append_escaped_text_impl(output, buffer_size + 1, &used, line[i]);
             if (used + 1 < buffer_size + 1) {
                 output[used++] = '\n';
                 output[used] = '\0';
@@ -665,10 +665,10 @@ char* parse_line(char** line, int n) {
                 strcat(output, "</ul>\n");
                 in_list = 0;
             }
-            
+
             strcat(output, "<div class=\"button-grid\">\n");
             int grid_line = i;
-            
+
             while (grid_line < n && is_button_grid_line(line[grid_line])) {
                 char *buttons = parse_buttons(line[grid_line], NULL, NULL);
                 strcat(output, buttons);
@@ -738,6 +738,7 @@ char* parse_line(char** line, int n) {
         char* vid_text = parse_videos(single_line_codeblocks_text);
         char* img_text = parse_images(vid_text);
         char* button_text = parse_buttons(img_text, NULL, NULL);
+
         free(bolded_italics_text);
         free(linked_text);
         free(single_line_codeblocks_text);
