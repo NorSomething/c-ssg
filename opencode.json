@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
@@ -17,6 +18,9 @@
       ]
     },
     "orchestrator": {
+      "mode": "primary",
+      "model": "openai/gpt-6-luna",
+      "steps": 40,
       "permissions": [
         {
           "action": "subagent",
@@ -29,6 +33,46 @@
           "effect": "allow"
         }
       ]
+    },
+    "qwen-worker": {
+      "mode": "subagent",
+      "model": "local/qwen",
+      "steps": 15,
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "ask"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "model": "openai/gpt-6-luna",
+      "steps": 20,
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
     }
   }
 }
+

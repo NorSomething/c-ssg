@@ -20,6 +20,7 @@ struct frontmatter {
 };
 
 struct each_file get_struct(char* list_of_markdown_names);
+int has_markdown_extension(const char* filename);
 
 struct frontmatter *get_filled_metadata();
 
@@ -44,6 +45,12 @@ int test_escape_text_unescaped();
 int test_escape_text_escaped();
 int test_escape_text_special_chars();
 int test_reader_basic();
+int test_has_markdown_extension_valid();
+int test_has_markdown_extension_empty_short();
+int test_has_markdown_extension_null();
+int test_has_markdown_extension_wrong_suffix();
+int test_has_markdown_extension_uppercase();
+int test_has_markdown_extension_not_at_end();
 int test_reader_multiple_lines();
 int test_reader_nonexistent_file();
 int test_reader_empty_file();

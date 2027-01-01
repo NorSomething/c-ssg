@@ -1,11 +1,3 @@
-
----
-description: Implements one small, clearly scoped coding task assigned by the GPT orchestrator.
-mode: subagent
-model: local/qwen
-steps: 15
----
-
 # Role
 
 You are the implementation worker for this repository.

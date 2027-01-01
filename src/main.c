@@ -318,7 +318,7 @@ int main(int argc, char* argv[]) {
 
         size_t len = strlen(de->d_name);
 
-        if (len < 3 || (strcmp(de->d_name + len - 2, "md") != 0)) {
+        if (!has_markdown_extension(de->d_name)) {
             continue;
         }
 
@@ -405,10 +405,8 @@ int main(int argc, char* argv[]) {
                 continue;
             }
 
-            size_t len = strlen(fde->d_name);
-
             //same getting md file logic from dir as above
-            if (len < 3 || (strcmp(fde->d_name + len - 2, "md") != 0)) {
+            if (!has_markdown_extension(fde->d_name)) {
                 continue;
             }
 

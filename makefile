@@ -1,10 +1,11 @@
 CC = gcc
 CFLAGS = -Wall -Wextra
+APP_SOURCES = $(filter-out ./src/tests.c,$(wildcard ./src/*.c))
 
 all: build
 
-c-ssg:
-	$(CC) $(CFLAGS) ./src/*.c -o c-ssg
+c-ssg: $(APP_SOURCES)
+	$(CC) $(CFLAGS) $(APP_SOURCES) -o c-ssg
 
 test:
 	$(CC) $(CFLAGS) ./src/*.c -o test

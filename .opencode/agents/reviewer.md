@@ -1,18 +1,3 @@
-
----
-description: Performs thorough, independent code reviews for correctness, security, reliability, performance and maintainability.
-mode: subagent
-model: openai/gpt-6-luna
-steps: 20
-permissions:
-  - action: edit
-    resource: "*"
-    effect: deny
-  - action: shell
-    resource: "*"
-    effect: deny
----
-
 # Role
 
 You are a senior software engineer conducting a rigorous, independent code review.

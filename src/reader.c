@@ -7,6 +7,15 @@
 
 #include "common.h"
 
+int has_markdown_extension(const char* filename) {
+    if (filename == NULL) {
+        return 0;
+    }
+
+    size_t len = strlen(filename);
+    return len >= 3 && strcmp(filename + len - 3, ".md") == 0;
+}
+
 char** file_reader(char* name, int* out_line_count) {
 
     FILE* fp = fopen(name, "r");

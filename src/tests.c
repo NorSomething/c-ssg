@@ -164,6 +164,91 @@ int test_reader_empty_file() {
     return 0;
 }
 
+/* Test has_markdown_extension function */
+int test_has_markdown_extension_valid() {
+    if (!has_markdown_extension("test.md")) {
+        printf("  Expected: true, Got: false\n");
+        return 1;
+    }
+    if (!has_markdown_extension("file.md")) {
+        printf("  Expected: true, Got: false\n");
+        return 1;
+    }
+    if (!has_markdown_extension("docs/readme.md")) {
+        printf("  Expected: true, Got: false\n");
+        return 1;
+    }
+    return 0;
+}
+
+int test_has_markdown_extension_empty_short() {
+    if (has_markdown_extension("")) {
+        printf("  Expected: false for empty string, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("m")) {
+        printf("  Expected: false for short string, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("md")) {
+        printf("  Expected: false for short string, Got: true\n");
+        return 1;
+    }
+    return 0;
+}
+
+int test_has_markdown_extension_null() {
+    if (has_markdown_extension(NULL) != 0) {
+        printf("  Expected: 0 for NULL, Got: %d\n", has_markdown_extension(NULL));
+        return 1;
+    }
+    return 0;
+}
+
+int test_has_markdown_extension_wrong_suffix() {
+    if (has_markdown_extension("test.txt")) {
+        printf("  Expected: false for .txt, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("test.html")) {
+        printf("  Expected: false for .html, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("test.pdf")) {
+        printf("  Expected: false for .pdf, Got: true\n");
+        return 1;
+    }
+    return 0;
+}
+
+int test_has_markdown_extension_uppercase() {
+    if (has_markdown_extension(".MD")) {
+        printf("  Expected: false for .MD, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("file.MD")) {
+        printf("  Expected: false for .MD, Got: true\n");
+        return 1;
+    }
+    return 0;
+}
+
+int test_has_markdown_extension_not_at_end() {
+    if (has_markdown_extension("file.md.md")) {
+        printf("  Expected: false for .md.md, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("file.md.backup")) {
+        printf("  Expected: false for .md.backup, Got: true\n");
+        return 1;
+    }
+    if (has_markdown_extension("amdm")) {
+        printf("  Expected: false for amdm, Got: true\n");
+        return 1;
+    }
+    return 0;
+}
+
 /* Main test runner */
 int main() {
     int failures = 0;
@@ -174,24 +259,30 @@ int main() {
     failures += test_parse_line_multiple();
     failures += test_parse_line_empty();
     failures += test_parse_line_no_colon();
-    
     failures += test_parse_buttons_basic();
     failures += test_parse_buttons_special_chars();
     failures += test_parse_buttons_no_text();
-    
+
     failures += test_frontmatter_basic();
     failures += test_frontmatter_multiple_entries();
     failures += test_frontmatter_invalid_key();
-    
+
     failures += test_escape_text_unescaped();
     failures += test_escape_text_escaped();
     failures += test_escape_text_special_chars();
-    
+
     failures += test_reader_basic();
     failures += test_reader_multiple_lines();
     failures += test_reader_nonexistent_file();
     failures += test_reader_empty_file();
-    
+
+    failures += test_has_markdown_extension_valid();
+    failures += test_has_markdown_extension_empty_short();
+    failures += test_has_markdown_extension_null();
+    failures += test_has_markdown_extension_wrong_suffix();
+    failures += test_has_markdown_extension_uppercase();
+    failures += test_has_markdown_extension_not_at_end();
+
     printf("\n=== Results ===\n");
     printf("Total failures: %d\n", failures);
 
