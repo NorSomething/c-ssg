@@ -1,6 +1,8 @@
 #ifndef COMMON_H
 #define COMMON_H
 
+#include <stdlib.h>
+
 struct each_file {
     char* name;
     char** lines;
@@ -10,7 +12,7 @@ struct each_file {
 
 struct metadata {
     char key[32];
-    char value[256];
+    char value[4096];
 };
 
 struct frontmatter {

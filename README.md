@@ -146,6 +146,8 @@ Your markdown content
 
 `title` sets the HTML page title and `tags` adds page tags. `topbar` controls the navigation position: use `top` (the default), `left`, `right`, or `none` to hide it. On narrow screens, left and right bars return to the top so the page remains usable. Every other frontmatter entry becomes a bottom-bar link: the key is its visible label and the value is used unchanged as the anchor's `href`.
 
+Use `footer_imgs` for a comma-separated row of image URLs shown centered above the main footer. For example: `footer_imgs: https://example.com/sticker.png, site-imgs/badge.gif`. Images are rendered with empty alt text as decorative stickers and lazy loading.
+
 For example, `My blog: https://example.com/blog` renders as `<a href="https://example.com/blog">My blog</a>`. Add, edit, or remove these entries to customize that page's bottom bar.
 
 ### Searchable tags for Markdown files

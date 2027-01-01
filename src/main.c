@@ -64,8 +64,42 @@ void add_top_of_html(const char* title, const char* topbar_position, FILE* fp) {
 }
 
 void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
-    fputs("</div>\n"
-    "<footer class=\"site-footer\">\n"
+    fputs("</div>\n", fp);
+    const char *footer_imgs = get_meta(fm, "footer_imgs");
+
+    if (footer_imgs != NULL && *footer_imgs != '\0') {
+        fputs("<div class=\"footer-imgs\" aria-label=\"Footer images\">\n", fp);
+        const char *item = footer_imgs;
+
+        while (*item) {
+
+            while (*item == ',' || *item == ' ' || *item == '\t')
+                item++;
+            if (!*item)
+                break;
+
+            const char *end = strchr(item, ',');
+            size_t len;
+            if (end != NULL)
+                len = (size_t)(end - item);
+            else
+                len = strlen(item);
+
+            while (len > 0 && (item[len - 1] == ' ' || item[len - 1] == '\t'))
+                len--;
+
+            if (len > 0) {
+                fprintf(fp, "    <img src=\"%.*s\" alt=\"\" width=\"88\" height=\"31\" loading=\"lazy\">\n", (int)len, item);
+            }
+
+            if (!end)
+                break;
+
+            item = end + 1;
+        }
+        fputs("</div>\n", fp);
+    }
+    fputs("<footer class=\"site-footer\">\n"
     "    <span class=\"footer-credit\">made with love using <a href=\"https://github.com/NorSomething/c-ssg\" target=\"_blank\">c-ssg</a> :)</span>\n",
     fp);
 
@@ -80,7 +114,7 @@ void add_bottom_of_html(const struct frontmatter* fm, FILE* fp) {
         const char* value = fm->entries[i].value;
 
         // thse keys describe the page itsel, like not not bottom bar
-		if (strcmp(key, "title") == 0 || strcmp(key, "tag") == 0 || strcmp(key, "tags") == 0 || strcmp(key, "topbar") == 0) {
+		if (strcmp(key, "title") == 0 || strcmp(key, "tag") == 0 || strcmp(key, "tags") == 0 || strcmp(key, "topbar") == 0 || strcmp(key, "footer_imgs") == 0) {
             continue;
         }
 

@@ -3,6 +3,7 @@ title  : showcase
 tags:       tag1, tag2
 topbar: none
 searchable_tags: true
+footer_imgs: https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png 
 ---
 
 ## Hi   
@@ -36,4 +37,4 @@ Here is a hyperlink : [Click me!](https://www.youtube.com/watch?v=dQw4w9WgXcQ)
 
 ~btn text="Visit my project" url="https://www.youtube.com/watch?v=nWK0kqjPSVI&list=RDdWRCooFKk3c&index=2" ~btn text="hi lol" url="uhidk"
 
-~img=muffy.jpg~ ~btn text="hi lol" url="uhidk" 
+~img=muffy.jpg~ ~btn text="hi lol" url="uhidk"

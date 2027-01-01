@@ -368,6 +368,30 @@ body.topbar-right #theme-toggle {
 }
 
 /* Bottom bar */
+.footer-imgs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 1px 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.footer-imgs img {
+    width: auto;
+    width: 88px;
+    min-width: 88px;
+    max-width: 88px;
+    height: 31px;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 0;
+}
+
 .site-footer {
     display: flex;
     justify-content: space-between;
@@ -376,7 +400,7 @@ body.topbar-right #theme-toggle {
     gap: 0.75rem 1.5rem;
     width: 100%;
     box-sizing: border-box;
-    margin: 3rem 0 0;
+    margin: 0;
     padding: 1rem 2rem;
     border-top: 1px solid var(--border);
     font-family: "Times New Roman", Times, Baskerville, Georgia, serif;

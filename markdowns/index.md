@@ -1,5 +1,6 @@
 ---
 title : home
+footer_imgs: https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png, https://raw.githubusercontent.com/saankhya18/kaddu/main/kaddu.png  
 ---
 # You have my ear, citizen.
 
